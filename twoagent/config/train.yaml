@@ -1,0 +1,93 @@
+# Default config = our main 7B setting (8 GPUs).  The scripts in scripts/ override what they need.
+
+algorithm:
+  objective: flow         # flow (ours) | grpo (ReMA's objective)
+  use_intents: true       # false = ReMA's original prompts without intent tags (only with grpo)
+  alpha: 0.2              # weight of the per-turn (BF-SubTB) residuals, 0 = plain trajectory balance
+  beta: 3.0               # reward temperature: target is pi_ref(tau) * exp(r / beta)
+  replay_fraction: 0.25   # epsilon: share of the n rollouts per question that follow a replayed intent structure
+  is_clip: 10.0           # upper clip of the trajectory importance weight (flow objective)
+  clip_ratio: 0.2         # PPO clip (grpo)
+
+data:
+  train_files: data/math_train.parquet
+  val_files: data/math500.parquet
+  train_batch_size: 128   # problems per step
+  val_batch_size: null    # null = whole validation set in one batch
+  train_max_samples: null # use only the first k problems (quick tests)
+  val_max_samples: null
+  seed: 1
+
+reward:
+  num_workers: 32
+  timeout: 10.0
+
+worker:
+  seed: 1
+  model:
+    path: ???                         # the intent-SFT checkpoint (see scripts/sft_intent.sh)
+    enable_gradient_checkpointing: true
+  ref_model_path: ${worker.model.path}  # frozen reference = the same SFT checkpoint
+  actor:
+    objective: ${algorithm.objective}
+    alpha: ${algorithm.alpha}
+    beta: ${algorithm.beta}
+    is_clip: ${algorithm.is_clip}
+    clip_ratio: ${algorithm.clip_ratio}
+    ppo_mini_batch_size: 64           # in problems (x n rollouts), like veRL / ReMA
+    ppo_micro_batch_size_per_gpu: 8   # trajectories
+    ppo_epochs: 1
+    grad_clip: 1.0
+    optim:
+      lr: 1e-6
+      flow_head_lr: 1e-4
+      betas: [0.9, 0.999]
+      weight_decay: 0.01
+    fsdp_config:
+      param_offload: false
+    checkpoint_contents: [hf_model]
+  ref:
+    fsdp_config:
+      param_offload: true
+  rollout:
+    n: 16
+    use_intents: ${algorithm.use_intents}
+    max_num_turns: 30
+    prompt_length: 4096               # max context of one turn's prompt (whole conversation so far)
+    response_length: 512              # max tokens per turn
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    dtype: bfloat16
+    gpu_memory_utilization: 0.6
+    tensor_model_parallel_size: 1
+    enforce_eager: true
+    max_num_batched_tokens: 8192
+    max_num_seqs: 1024
+    log_prob_micro_batch_size_per_gpu: 8
+    seed: ${worker.seed}
+    val_kwargs:
+      n: 16
+      temperature: 0.6
+      top_p: 1.0
+      top_k: -1
+
+trainer:
+  project_name: team12
+  experiment_name: flow_7b
+  output_dir: runs/${trainer.experiment_name}
+  n_gpus_per_node: 8
+  ray_num_cpus: null
+  total_training_steps: 250
+  test_freq: 25
+  save_freq: 50
+  val_before_train: true
+  val_only: false
+  save_val_generations: true
+  use_wandb: false
+
+hydra:
+  run:
+    dir: ${trainer.output_dir}
+  job:
+    chdir: false

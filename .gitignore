@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+runs/
+checkpoints/
+outputs/
+wandb/
+*.egg-info/
+.ipynb_checkpoints/

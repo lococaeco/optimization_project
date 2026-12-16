@@ -1,0 +1,20 @@
+This repository is released under the Apache License 2.0 (see LICENSE).
+
+It contains or adapts third-party work:
+
+* verl/  - a vendored copy of veRL 0.7.0.dev (https://github.com/volcengine/verl),
+  Apache License 2.0, Copyright 2024 Bytedance Ltd. and/or its affiliates.
+  Small changes were made for this project. For example, the auxiliary flow-head
+  weights (`proj_z.*`) are skipped when weights are synced to vLLM and when
+  HuggingFace checkpoints are exported.
+
+* twoagent/ - our code. The two-agent multi-turn rollout and training loop are
+  adapted from ReMA (https://github.com/qiaodan-cuhk/ReMA-public), Apache License 2.0.
+
+* data/math_train.parquet, data/math500.parquet, data/math_test.parquet - the
+  training and evaluation files released with ReMA, built from MATH, GSM8K,
+  GaoKao 2023, Minerva Math, OlympiadBench, AIME and AMC. Each dataset keeps its
+  original license.
+
+* data/sft_intent.parquet - built by us from LIMO (https://github.com/GAIR-NLP/LIMO)
+  solutions, which were rewritten into two-agent conversations with intent tags.

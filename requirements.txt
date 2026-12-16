@@ -1,0 +1,23 @@
+# Tested with Python 3.12, CUDA 12.8 (driver >= 570), PyTorch 2.8.0, vLLM 0.11.0.
+# flash-attn is installed from a pre-built wheel in install.sh.
+vllm==0.11.0                # also installs torch==2.8.0
+transformers==4.57.6
+accelerate
+peft
+datasets
+numpy==2.2.6
+pandas
+pyarrow
+tensordict==0.10.0
+torchdata==0.11.0
+ray[default]==2.56.1
+hydra-core
+omegaconf
+codetiming
+dill
+pybind11
+pylatexenc
+math-verify==0.9.0
+pebble==5.2.0
+matplotlib
+wandb                       # optional (trainer.use_wandb=true)
