@@ -19,5 +19,6 @@ pybind11
 pylatexenc
 math-verify==0.9.0
 pebble==5.2.0
+qwen-vl-utils==0.0.14       # imported by verl's SFT dataset code
 matplotlib
 wandb                       # optional (trainer.use_wandb=true)

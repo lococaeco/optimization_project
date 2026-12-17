@@ -1,6 +1,6 @@
 """Print a table of validation results (last evaluation of each run).
 
-    python tools/summarize.py runs/sweep_alpha_* [--metric avg@16]
+    python tools/summarize.py runs/sweep_alpha_* [--metric pass@16]
 """
 
 import argparse
@@ -19,16 +19,16 @@ def last_val(run_dir):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("runs", nargs="+")
-    parser.add_argument("--metric", default="avg@16", help="avg@16 or pass@16 (avg@2 ... for quick tests)")
+    parser.add_argument("--metric", help="avg@16, pass@16, ... (default: the avg@N found in the logs)")
     args = parser.parse_args()
 
-    table = {}
-    for run in args.runs:
-        row = last_val(run)
-        if row is None:
-            continue
-        prefix = f"val/{args.metric}/"
-        table[Path(run).name] = (row["step"], {k[len(prefix):]: v for k, v in row.items() if k.startswith(prefix)})
+    rows = {Path(run).name: row for run in args.runs if (row := last_val(run)) is not None}
+    metric = args.metric or next(
+        (k.split("/")[1] for row in rows.values() for k in row if k.startswith("val/avg@")), "avg@16")
+    prefix = f"val/{metric}/"
+    table = {name: (row["step"], {k[len(prefix):]: v for k, v in row.items() if k.startswith(prefix)})
+             for name, row in rows.items()}
+    print(f"metric: {metric}\n")
     subsets = [b for b in BENCHMARKS if any(b in s for _, s in table.values())]
     subsets += sorted({k for _, s in table.values() for k in s} - set(subsets))
     print("| run | step | " + " | ".join(subsets) + " | mean |")

@@ -29,7 +29,7 @@ Our project changes two things:
    rollouts of a question are forced to follow an intent structure that already
    solved that question before. Only the tags are fixed; the text is generated again.
 
-The report (`Team_12_report.pdf`) describes the method, the setup and the results.
+Our report (`Team_12_report.pdf`, submitted separately) describes the method, the setup and the results.
 
 ## Repository layout
 
@@ -61,6 +61,9 @@ The full-scale runs in the report used A100-80GB GPUs.
 bash install.sh .venv          # creates the venv and installs requirements.txt + flash-attn
 source .venv/bin/activate
 ```
+
+With plain pip this takes about 20 minutes and needs about 12 GB of disk for the venv
+(we checked it in a fresh venv; `pip check` reports no broken requirements).
 
 All scripts add the repository root to `PYTHONPATH`, so nothing else needs installing.
 
